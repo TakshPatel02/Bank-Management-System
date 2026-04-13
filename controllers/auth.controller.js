@@ -32,19 +32,10 @@ const registerUser = async (req, res) => {
         const token = generateToken({
             userId: newUser._id,
             email: newUser.email,
-            name: newUser.name
+            name: newUser.name,
         });
 
         res.cookie('token', token);
-
-        res.status(201).json({
-            success: true,
-            message: "User registered successfully",
-            data: {
-                userId: newUser._id,
-                token: token
-            }
-        });
 
         await sendEmail(
             newUser.email,
@@ -53,9 +44,19 @@ const registerUser = async (req, res) => {
             welcomeEmailTemplate(newUser.name)
         );
 
+        return res.status(201).json({
+            success: true,
+            message: "User registered successfully",
+            data: {
+                userId: newUser._id,
+                token: token
+            }
+        });
+
+
     } catch (err) {
         console.error('Error registering user:', err);
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: "An error occurred while registering the user"
         });
@@ -94,12 +95,12 @@ const loginUser = async (req, res) => {
         const token = generateToken({
             userId: user._id,
             email: user.email,
-            name: user.name
+            name: user.name,
         });
 
         res.cookie('token', token);
 
-        res.status(201).json({
+        return res.status(201).json({
             success: true,
             message: "User logged in successfully",
             data: {
@@ -110,7 +111,7 @@ const loginUser = async (req, res) => {
 
     } catch (err) {
         console.error('Error logging in user:', err);
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: "An error occurred while logging in the user"
         })
@@ -120,14 +121,14 @@ const loginUser = async (req, res) => {
 const logoutUser = async (req, res) => {
     try {
         res.clearCookie('token');
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             message: "User logged out successfully"
         });
 
     } catch (err) {
         console.error('Error logging out user:', err);
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: "An error occurred while logging out the user"
         })

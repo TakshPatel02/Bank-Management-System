@@ -1,10 +1,11 @@
 import jwt from 'jsonwebtoken';
+import User from '../models/user.model';
 
 const isAuthenticated = (req, res, next) => {
     try {
         const token = req.cookies.token || req.headers['authorization']?.split(' ')[1]; // Check for token in cookies or Authorization header
 
-        if(!token){
+        if (!token) {
             return res.status(401).json({
                 success: false,
                 message: "Unauthorized: No token provided"
@@ -25,11 +26,56 @@ const isAuthenticated = (req, res, next) => {
 
     } catch (err) {
         console.error('Error authenticating user:', err);
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: "An error occurred while authenticating the user"
         })
     }
 }
 
-export default isAuthenticated;
+const isSystemUser = (req, res, next) => {
+    try {
+        const token = req.cookies.token || req.headers['authorization']?.split(' ')[1]; // Check for token in cookies or Authorization header
+
+        if (!token) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized: No token provided"
+            });
+        }
+
+        jwt.verify(token, process.env.JWT_SECRET, async (err, decoded) => {
+            if(err){
+                return res.status(401).json({
+                    success: false,
+                    message: "Unauthorized: Invalid token"
+                });
+            }
+
+            const user = await User.findById(decoded.userId).select('+systemUser');
+
+            if (!user || !user.systemUser) {
+                return res.status(403).json({
+                    success: false,
+                    message: "Forbidden: You do not have the necessary permissions to access this resource"
+                });
+            }
+
+            req.user = decoded;
+
+            next();
+        })
+
+    } catch (err) {
+        console.error('Error checking system user:', err);
+        return res.status(500).json({
+            success: false,
+            message: "An error occurred while checking system user privileges"
+        })
+    }
+}
+
+export { 
+    isAuthenticated,
+    isSystemUser 
+};

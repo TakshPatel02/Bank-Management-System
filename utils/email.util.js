@@ -7,4 +7,22 @@ const welcomeEmailTemplate = (name) => {
     `;
 }
 
-export { welcomeEmailTemplate };
+const transactionEmailTemplate = (name, toAccount, amount, type) => {
+    return `
+        <h1>Transaction Alert for ${name}</h1>
+        <p>We wanted to let you know that a ${type} transaction of ₹${amount} has been made to your account ending with ${toAccount.slice(-4)}.</p>
+        <p>If you did not authorize this transaction, please contact our support team immediately.</p>
+        <p>Best regards,<br/>The Bank Management System Team</p>
+    `;
+}
+
+const failedTransactionEmailTemplate = (name, toAccount, amount, type) => {
+    return `
+        <h1>Failed Transaction Alert for ${name}</h1>
+        <p>We wanted to let you know that a ${type} transaction of ₹${amount} to your account ending with ${toAccount.slice(-4)} has failed.</p>
+        <p>Please check your account balance and try again. If you continue to experience issues, contact our support team for assistance.</p>
+        <p>Best regards,<br/>The Bank Management System Team</p>
+    `;
+}
+
+export { welcomeEmailTemplate, transactionEmailTemplate, failedTransactionEmailTemplate };

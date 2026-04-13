@@ -18,6 +18,12 @@ const userSchema = new Schema({
         required: [true, "Password is required for creating an account"],
         minlength: [6, "Password must be at least 6 characters long"],
         select: false // This will prevent the password from being returned in queries by default
+    },
+    systemUser:{
+        type: Boolean,
+        default: false,
+        immutable: true, // This field cannot be changed after the user is created
+        select: false // This will prevent the systemUser field from being returned in queries by default
     }
 }, {timestamps: true});
 
