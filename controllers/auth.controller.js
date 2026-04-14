@@ -3,6 +3,7 @@ import User from "../models/user.model.js";
 import { generateToken } from "../utils/token.util.js";
 import { welcomeEmailTemplate } from "../utils/email.util.js";
 import sendEmail from "../services/email.service.js";
+import Blacklist from '../models/blacklist.model.js';
 
 const registerUser = async (req, res) => {
     try {
@@ -120,7 +121,19 @@ const loginUser = async (req, res) => {
 
 const logoutUser = async (req, res) => {
     try {
+        const token = req.cookies.token || req.headers.authorization?.split(' ')[1];
+
+        if (!token) {
+            return res.status(400).json({
+                success: false,
+                message: "No token provided for logout"
+            });
+        }
+
         res.clearCookie('token');
+
+        await Blacklist.create({ token: token });
+
         return res.status(200).json({
             success: true,
             message: "User logged out successfully"

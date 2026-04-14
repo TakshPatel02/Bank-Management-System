@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/user.model.js';
 
-const isAuthenticated = (req, res, next) => {
+const isAuthenticated = async (req, res, next) => {
     try {
         const token = req.cookies.token || req.headers['authorization']?.split(' ')[1]; // Check for token in cookies or Authorization header
 
@@ -9,6 +9,15 @@ const isAuthenticated = (req, res, next) => {
             return res.status(401).json({
                 success: false,
                 message: "Unauthorized: No token provided"
+            });
+        }
+
+        const blacklistedToken = await Blacklist.findOne({ token });
+
+        if (blacklistedToken) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized: Token has been blacklisted"
             });
         }
 
@@ -33,7 +42,7 @@ const isAuthenticated = (req, res, next) => {
     }
 }
 
-const isSystemUser = (req, res, next) => {
+const isSystemUser = async (req, res, next) => {
     try {
         const token = req.cookies.token || req.headers['authorization']?.split(' ')[1]; // Check for token in cookies or Authorization header
 
@@ -44,8 +53,17 @@ const isSystemUser = (req, res, next) => {
             });
         }
 
+        const blacklistedToken = await Blacklist.findOne({ token });
+
+        if (blacklistedToken) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized: Token has been blacklisted"
+            });
+        }
+
         jwt.verify(token, process.env.JWT_SECRET, async (err, decoded) => {
-            if(err){
+            if (err) {
                 return res.status(401).json({
                     success: false,
                     message: "Unauthorized: Invalid token"
@@ -75,7 +93,7 @@ const isSystemUser = (req, res, next) => {
     }
 }
 
-export { 
+export {
     isAuthenticated,
-    isSystemUser 
+    isSystemUser
 };
