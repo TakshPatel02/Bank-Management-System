@@ -25,4 +25,18 @@ const failedTransactionEmailTemplate = (name, toAccount, amount, type) => {
     `;
 }
 
-export { welcomeEmailTemplate, transactionEmailTemplate, failedTransactionEmailTemplate };
+const initialFundTransferEmailTemplate = (name, amount) => {
+    return `
+        <h1>Initial Fund Transfer Alert for ${name}</h1>
+        <p>We wanted to let you know that an initial fund transfer of ₹${amount} has been made to your account.</p>
+        <p>If you did not authorize this transaction, please contact our support team immediately.</p>
+        <p>Best regards,<br/>The Bank Management System Team</p>
+    `;
+}
+
+export { 
+    welcomeEmailTemplate, 
+    transactionEmailTemplate, 
+    failedTransactionEmailTemplate,
+    initialFundTransferEmailTemplate 
+};
